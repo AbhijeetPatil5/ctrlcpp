@@ -5,9 +5,24 @@ set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_CXX_EXTENSIONS OFF)
 
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE Debug CACHE STRING "Build type" FORCE)
+endif()
+if(MSVC)
+    add_compile_options(/W4 /permissive- /EHsc /Zc:__cplusplus)
+else()
+    add_compile_options(-Wall -Wextra -Wpedantic)
+endif()
+
+add_library(ctrlcpp STATIC src/simulation/ODESolver.cpp)
+add_library(ctrlcpp::ctrlcpp ALIAS ctrlcpp)
+
 target_include_directories(ctrlcpp PUBLIC
-    $<BUILD_INTERFACE:${CMAKE_CURRENT_BUILD_DIR}/include>
+    $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
     $<INSTALL_INTERFACE:include>)
- 
-add_executable(hello sandbox/day01/hello.cpp)
-add_executable(thermal_euler sandbox/day02/thermal_euler.cpp)
+target_compile_features(ctrlcpp PUBLIC cxx_std_20)
+
+option(CTRLCPP_BUILD_EXAMPLES "Build example programs" ON)
+if(CTRLCPP_BUILD_EXAMPLES)
+    add_subdirectory(examples)
+endif()

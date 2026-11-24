@@ -12,7 +12,6 @@ int main() {
     for(; t <= t_end + 1e-12; t +=dt) {
         const double y_exact = K * (1.0 - std::exp(-t / tau));
 
-        // Data rows: numbers use {:12.6f} inside double quotes ""
         std::cout << std::format("{:>12.6f}, {:>12.6f}, {:>12.6f}, {:>12.6f}\n", t, y, y_exact, (y - y_exact));
 
         const double dydt = (-y + K * u) / tau;

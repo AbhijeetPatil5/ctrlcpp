@@ -1,0 +1,2 @@
+add_executable(ex01_first_order_sim ex01_first_order_sim.cpp)
+target_link_libraries(ex01_first_order_sim PRIVATE ctrlcpp::ctrlcpp)
