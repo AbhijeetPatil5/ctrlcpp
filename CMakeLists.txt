@@ -16,7 +16,7 @@ endif()
 
 include(FetchContent)
 FetchContent_Declare(eigen
-    URL https://gitlab.com/libeigen/eigen/-/release/5.0.1/eigen-5.0.1.tar.gz
+    URL https://gitlab.com/libeigen/eigen/-/archive/5.0.1/eigen-5.0.1.tar.gz
     DOWNLOAD_EXTRACT_TIMESTAMP TRUE
     SOURCE_SUBDIR cmake_not_used)
 FetchContent_MakeAvailable(eigen)

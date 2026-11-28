@@ -1,29 +1,40 @@
 #include <iomanip>
 #include <iostream>
 #include <format>
+#include "ctrlcpp/core/Types.hpp"
 #include "ctrlcpp/simulation/ODESolver.hpp"
+#include "ctrlcpp/plot/CSV.hpp"
+#include "plants.hpp"
 
 int main() {
-    const double m = 1.0; // mass of the object
-    const double c = 0.5; // damping coefficient
-    const double k = 4.0; // spring constant
-    const double F = 1.0; // external force
-    const double dt = 0.001; // time step
-    const double t_end = 10.0; // end time
+    const ctrlcpp::Real dt = 0.001; // time step
+    const ctrlcpp::Real t_end = 10.0; // end time
+    const ctrlcpp::Index N = static_cast<ctrlcpp::Index>((t_end/dt) + 0.5) + 1;
 
-    double x1 = 0.0; // initial position
-    double x2 = 0.0; // initial velocity
+    const plants::ABCD s = plants::massSpringDamper();
+
+    ctrlcpp::Vector x(2);      // 2 row column vector [x1(position); x2(velocity)]
+    ctrlcpp::Vector dx(2);
+    ctrlcpp::Vector u(1);
+    ctrlcpp::Vector t(N);
+    ctrlcpp::Matrix X(N, 2);
+
+    x << 0.0, 0.0;
+    u << 1.0;
 
     std::cout << std::format("{:>16}, {:>16}, {:>16}\n", "t", "x1 (position)", "x2 (velocity)");
 
-    for (double t = 0.0; t <= (t_end + 1e-6); t += dt) {
-        std::cout << std::format("{:>16.6f}, {:>16.6f}, {:>16.6f}\n", t, x1, x2);
-        const double dx1 = x2;
-        const double dx2 = (F - c*x2 - k*x1) / m;
+    for (ctrlcpp::Index k = 0; k < N; ++k) {
+        t(k)        = static_cast<ctrlcpp::Real>(k) * dt;
+        X.row(k)    = x.transpose();
 
-        x1 = ctrlcpp::simulation::eulerStepScalar(x1, dx1, dt);
-        x2 = ctrlcpp::simulation::eulerStepScalar(x2, dx2, dt);
+        std::cout << std::format("{:>16.6f}, {:>16.6f}, {:>16.6f}\n", t(k), x(0), x(1));
+
+        dx  = (s.A * x) + (s.B * u);
+        x   = x + (dx * dt);
     }
+
+    ctrlcpp::plot::writeCSV("msd_eigen.csv", {"t", "x1", "x2"}, t, X);
 
     return 0;
 }
